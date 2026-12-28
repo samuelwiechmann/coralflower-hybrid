@@ -1,0 +1,178 @@
+[
+ {
+  "group": "Cats",
+  "name": "meow 62",
+  "rate": 24000,
+  "seconds": 0.52,
+  "bytes": 6240,
+  "midi": 62.0
+ },
+ {
+  "group": "Cats",
+  "name": "meow 68",
+  "rate": 24000,
+  "seconds": 0.52,
+  "bytes": 6240,
+  "midi": 68.0
+ },
+ {
+  "group": "Cats",
+  "name": "meow 74",
+  "rate": 24000,
+  "seconds": 0.52,
+  "bytes": 6240,
+  "midi": 74.0
+ },
+ {
+  "group": "Cats",
+  "name": "meow 80",
+  "rate": 24000,
+  "seconds": 0.52,
+  "bytes": 6240,
+  "midi": 80.0
+ },
+ {
+  "group": "Cats",
+  "name": "meow 86",
+  "rate": 24000,
+  "seconds": 0.52,
+  "bytes": 6240,
+  "midi": 85.94
+ },
+ {
+  "group": "Cats",
+  "name": "meow 92",
+  "rate": 24000,
+  "seconds": 0.52,
+  "bytes": 6240,
+  "midi": 91.77
+ },
+ {
+  "group": "Dogs",
+  "name": "tiny dog",
+  "rate": 22050,
+  "seconds": 0.33,
+  "bytes": 3638,
+  "midi": 82.35
+ },
+ {
+  "group": "Dogs",
+  "name": "tiny dog high",
+  "rate": 22050,
+  "seconds": 0.33,
+  "bytes": 3638,
+  "midi": 91.39
+ },
+ {
+  "group": "Cats",
+  "name": "trill 1",
+  "rate": 24000,
+  "seconds": 0.71,
+  "bytes": 8520,
+  "midi": 71.35
+ },
+ {
+  "group": "Cats",
+  "name": "trill 2",
+  "rate": 24000,
+  "seconds": 0.55,
+  "bytes": 6600,
+  "midi": 70.68
+ },
+ {
+  "group": "Cats",
+  "name": "trill 3",
+  "rate": 24000,
+  "seconds": 0.28,
+  "bytes": 3360,
+  "midi": 69.75
+ },
+ {
+  "group": "Cats",
+  "name": "trill 4",
+  "rate": 24000,
+  "seconds": 0.59,
+  "bytes": 7080,
+  "midi": 71.62
+ },
+ {
+  "group": "Cats",
+  "name": "old meow 3",
+  "rate": 16000,
+  "seconds": 0.18,
+  "bytes": 1440,
+  "midi": 74.81
+ },
+ {
+  "group": "Cats",
+  "name": "old meow 4",
+  "rate": 16000,
+  "seconds": 0.86,
+  "bytes": 6880,
+  "midi": 75.14
+ },
+ {
+  "group": "Cats",
+  "name": "old meow 6",
+  "rate": 16000,
+  "seconds": 0.35,
+  "bytes": 2800,
+  "midi": 78.1
+ },
+ {
+  "group": "Cats",
+  "name": "purr",
+  "rate": 16000,
+  "seconds": 2.0,
+  "bytes": 16000,
+  "midi": 72.0
+ },
+ {
+  "group": "Dogs",
+  "name": "large dog",
+  "rate": 22050,
+  "seconds": 0.48,
+  "bytes": 5292,
+  "midi": 67.23
+ },
+ {
+  "group": "Dogs",
+  "name": "single bark",
+  "rate": 22050,
+  "seconds": 0.33,
+  "bytes": 3638,
+  "midi": 69.79
+ },
+ {
+  "group": "Dogs",
+  "name": "small dog",
+  "rate": 22050,
+  "seconds": 0.27,
+  "bytes": 2977,
+  "midi": 74.28
+ },
+ {
+  "group": "Dogs",
+  "name": "puppy howl",
+  "rate": 22050,
+  "seconds": 2.0,
+  "bytes": 22050,
+  "midi": 78.72
+ },
+ {
+  "group": "Dogs",
+  "name": "growl",
+  "rate": 22050,
+  "seconds": 1.0,
+  "bytes": 11025,
+  "midi": 72.0
+ },
+ {
+  "group": "Dogs",
+  "name": "collie",
+  "rate": 22050,
+  "seconds": 0.61,
+  "bytes": 6725,
+  "midi": 75.84
+ }
+]

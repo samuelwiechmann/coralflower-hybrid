@@ -1,0 +1,8 @@
+{
+  "what": "A fork of CoralFlower 0.7.1 with a recorded grand piano, a Rhodes, a cat and a dog, a list of sounds that moves, chord names in colour, touch, and a remote mode for RemoteFM1. One finger plays a whole chord.",
+  "author": "Samuel Wiechmann",
+  "kinds": ["chords", "synth"],
+  "image": "docs/images/chord.png",
+  "color": "#F6C14E",
+  "sounds": "CC0: VCSL (Steinway), USC film sound effects, BigSoundBank; public domain: Wikimedia Commons"
+}
