@@ -43,6 +43,10 @@ static const char *cf_engine_name(uint32_t e)
     if (e == ENGI_QUAD)
         return "FM4";
 #endif
+#if CORAL_FM1
+    if (e == ENGI_PET)
+        return "REC";                            /* (recorded: the piano, the cat, the dog) */
+#endif
     return ENGINES[e % NENGINES]->name;
 }
 #if CORAL_PET

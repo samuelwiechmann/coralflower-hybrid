@@ -7,9 +7,11 @@
  * recorded, the ninth (KEYS) gives the call hit last to the white keys, and again their own meow or bark back. A
  * latched chord button is there again with the next sound.
  *
- * HOME held a second, on the main screen: the cat is there at once, a guest. It is no choice of a sound: the
- * settings, the pattern's own sound and the tweak of the sound that was there stay as they are, so HOME held again (or
- * a power-off) brings that sound back as it was. Included by cf_ui.c after cf_dmui.c. */
+ * HOME held a second, on the main screen: HOME's sound (GLO > Display > HOME SND, any sound of the list; SYNC LEAD at
+ * first) is there at once, a guest. It is no choice of a sound: the settings, the pattern's own sound and the tweak of the
+ * sound that was there stay as they are, so HOME held again (or a power-off) brings that sound back as it was. PRESETS, or
+ * an editor opened, makes the guest the chosen sound, and the list goes on from it; HOME held then still brings back the
+ * sound from before it, with its tweak. Included by cf_ui.c after cf_dmui.c. */
 
 static const char *const PET_CALL[2][8] = {{"PRR", "PRR", "PRR", "PRR", "MEW", "MEW", "MEOW", "PURR"},
                                            {"WOOF", "ARF", "WUFF", "YIP", "HOWL", "GRR", "PRR", "MEOW"}};
@@ -106,16 +108,79 @@ static void pet_poll(void)
 
 /* ----------------------------------------------------------- the guest --- */
 #define GUEST_HOLD_MS 1000u
-static void guest_pick(uint32_t dog)             /* CAT or DOG: its place in the pool */
+static cf_sref_t cu_guest_ref;                   /* the sound the guest took the place of, as what it is */
+
+/* HOME's sound, kept in cfps.rsv: 0 0 the start's, else the engine + 1 and the factory preset, 0x80 | the user's slot, or
+ * 0x7F an INIT. One of the user's that is gone: the start's again */
+static void home_where(uint32_t *e, uint32_t *pos)
 {
-    uint32_t k;
-    for (k = 0; k < ENGINES[ENGI_PET]->npresets; k++)
-        if (cb_streq(ENGINES[ENGI_PET]->presets[k].name, dog ? "DOG" : "CAT"))
-            cu_guest.pos = (uint8_t)pool_pos_factory(ENGI_PET, k);
+    cf_sref_t r;
+    uint32_t k = cfps.rsv[1];
+    memset(&r, 0, sizeof r);
+    r.own = 1;
+    r.engine = (uint8_t)(cfps.rsv[0] - 1u);
+    r.kind = k & 0x80u ? PK_USER : k == 0x7Fu ? PK_INIT : PK_FACTORY;
+    if (r.kind == PK_USER) {
+        char nm[13];
+        r.slot = (uint8_t)(k & 0x7Fu);
+        if (up_used(r.slot)) {
+            up_name(r.slot, nm);
+            r.nck = cfps_nck(nm);
+        }
+    } else {
+        r.fk = (uint8_t)k;
+    }
+    if (cfps.rsv[0] && cfps.rsv[0] <= NENGINES && (r.kind != PK_FACTORY || k < ENGINES[r.engine]->npresets) &&
+        cfps_ref_where(&r, e, pos))
+        return;
+    *e = ENGI_FM6;
+    *pos = 0;
+    for (k = 0; k < ENGINES[ENGI_FM6]->npresets; k++)
+        if (cb_streq(ENGINES[ENGI_FM6]->presets[k].name, "SYNC LEAD"))
+            *pos = pool_pos_factory(ENGI_FM6, k);
+}
+static uint32_t home_index(void)                 /* its place in the list */
+{
+    uint32_t e, pos;
+    home_where(&e, &pos);
+    return cf_snd_index(CF_PART_CHORD, e, pos);
+}
+static void home_step(int32_t d)                 /* GLO > Display > HOME SND turned */
+{
+    int32_t n = (int32_t)cf_snd_count(CF_PART_CHORD);
+    uint32_t e, pos;
+    cf_snd_t m;
+    if (n <= 0)
+        return;
+    cf_snd_at(CF_PART_CHORD, (uint32_t)((((int32_t)home_index() + d) % n + n) % n), &e, &pos);
+    cf_snd_meta(e, pos, &m);
+    cfps.rsv[0] = (uint8_t)(e + 1u);
+    cfps.rsv[1] = m.kind == PK_USER ? (uint8_t)(0x80u | m.slot) : m.kind == PK_FACTORY ? m.fk : 0x7Fu;
+}
+static const char *home_name(void)
+{
+    static cf_snd_t m;
+    uint32_t e, pos;
+    home_where(&e, &pos);
+    cf_snd_meta(e, pos, &m);
+    return m.name;
+}
+static void guest_said(const char *name, const char *then)   /* "NAME is here", and what HOME does */
+{
+    char m[48];
+    str_cpy(m, name, 13);
+    str_cpy(m + str_len(m), then, (uint32_t)(sizeof m - str_len(m)));
+    cf_message(m);
 }
 static void guest_in(void)
 {
+    uint32_t e, pos;
     sq_snd_poll();                               /* (a sound that came in at the bar line just now: named first) */
+    home_where(&e, &pos);
+    if (cf_snd[CF_PART_CHORD].engine == e && cf_snd[CF_PART_CHORD].pos == pos) {
+        guest_said(cf_snd[CF_PART_CHORD].name, " is your\nsound now: turn PRESETS");
+        return;
+    }
     cu_guest.kept = 0;
     if (cfk_edited(CF_PART_CHORD)) {             /* its tweak: to its store now if it is not there yet, and kept here */
         int s;
@@ -129,69 +194,94 @@ static void guest_in(void)
     cu_guest.was = cf_snd[CF_PART_CHORD];
     cu_guest.own = cfk_own[CF_PART_CHORD];
     cu_guest.follow = 0;
-    guest_pick(0);
+    cu_guest.away = 0;
+    cfps_ref_of(&cu_guest_ref, &cf_snd[CF_PART_CHORD]);
+    cu_guest.e = (uint8_t)e;
+    cu_guest.pos = (uint8_t)pos;
     fm1_irq_off();
     cf_stage[CF_PART_CHORD].ready = 0;
     cu_guest.on = 1;
     fm1_irq_on();
     sq_snd_poll();
-    cf_message("The cat is here\nhold [HOME]: back");
+    guest_said(cf_snd[CF_PART_CHORD].name, " is here\nhold [HOME]: back");
 }
-static void guest_out(void)
+static void guest_tweak(void)                    /* the sound is back: the very tweak it had, were it not in its store */
 {
     const cfk_rec_t *r = &cu_guest_rec;
     track_t *t = &trk[CF_PART_CHORD];
+    const eng_deep_t *d = cfk_deep(t);
+    cu.edited[CF_PART_CHORD] = cu_guest.edited;
+    if (cu_guest.kept && r->blen == (d ? d->blob_size : 0u)) {
+        uint32_t i;
+        fm1_irq_off();
+        for (i = 0; i < P_COUNT; i++)
+            if (!param_kept(i))
+                t->p[i] = r->p[i];
+        fm1_irq_on();
+        if (d)
+            d->blob_set(t, r->blob);
+        cfk_on[CF_PART_CHORD] = 1;
+    }
+}
+/* PRESETS turned or an editor opened with the guest there: it is the chosen sound now, as if PRESETS had come to it */
+static void guest_keep(void)
+{
+    if (!cu_guest.on)
+        return;
+    cu_guest.on = 0;
+    ui_snd_heard(CF_PART_CHORD);
+    cu_guest.away = cfk_own[CF_PART_CHORD] == cu_guest.own;   /* (another pattern's place meanwhile: no way back) */
+    if (cs.env_link)
+        cf_env_follow();
+}
+static int guest_return(void)                    /* .. and back to the sound from before it: 0 when it is gone */
+{
+    uint32_t e, pos;
+    if (!cfps_ref_where(&cu_guest_ref, &e, &pos))
+        return 0;
+    cf_pool_load(CF_PART_CHORD, e, pos);
+    ui_snd_heard(CF_PART_CHORD);
+    guest_tweak();
+    if (cs.env_link)
+        cf_env_follow();
+    guest_said(cf_snd[CF_PART_CHORD].name, " is back");
+    return 1;
+}
+static void guest_out(void)
+{
     cf_snd_t *n = &cf_snd[CF_PART_CHORD];
-    char m[24];
     cu_guest.on = 0;
     cu_guest.back = 1;
     sq_snd_poll();                               /* (the sound chosen, or the pattern's now, with its tweak) */
     cu_guest.back = 0;
     if (cfk_own[CF_PART_CHORD] == cu_guest.own && n->engine == cu_guest.was.engine && n->pos == cu_guest.was.pos) {
-        const eng_deep_t *d = cfk_deep(t);
-        cu.edited[CF_PART_CHORD] = cu_guest.edited;
-        if (cu_guest.kept && r->blen == (d ? d->blob_size : 0u)) {
-            uint32_t i;                          /* (the very tweak, were it not in its store) */
-            fm1_irq_off();
-            for (i = 0; i < P_COUNT; i++)
-                if (!param_kept(i))
-                    t->p[i] = r->p[i];
-            fm1_irq_on();
-            if (d)
-                d->blob_set(t, r->blob);
-            cfk_on[CF_PART_CHORD] = 1;
-        }
+        guest_tweak();
     } else {
         cu_guest.follow = 1;                     /* (another pattern's sound meanwhile) */
     }
     if (cu_guest.follow && cs.env_link)
         cf_env_follow();
-    str_cpy(m, n->name, 13);
-    str_cpy(m + str_len(m), " is back", 9);
-    cf_message(m);
+    guest_said(n->name, " is back");
 }
-/* PRESETS with the guest there: the other animal; the sounds to choose from stay where they are */
-static int guest_presets(int d)
+/* the sequencer's screens work on the sound that is away: not with the guest there. An editor, SAVE: on the guest, chosen */
+static int guest_bars(uint32_t scr)
 {
     if (!cu_guest.on)
         return 0;
-    guest_pick(d > 0);
-    sq_snd_poll();
-    cf_message(d > 0 ? "The dog is here\nhold [HOME]: back" : "The cat is here\nhold [HOME]: back");
-    return 1;
-}
-/* a screen that works on the sound that is away (the editors, SAVE, SEL, the sequencer): not with the guest there */
-static int guest_bars(uint32_t scr)
-{
-    if (!cu_guest.on || !(sq_screen(scr) || scr == SCR_SEL || scr == SCR_ENV || scr == SCR_EDIT || scr == SCR_SAVE))
-        return 0;
-    cf_message("First hold [HOME]:\nyour sound comes back");
-    return 1;
+    if (sq_screen(scr)) {
+        cf_message("First hold [HOME]:\nyour sound comes back");
+        return 1;
+    }
+    if (scr == SCR_ENV || scr == SCR_EDIT || scr == SCR_SAVE)
+        guest_keep();
+    return 0;
 }
 static void guest_home(void) { cu_guest.hold = cu.scr == SCR_HOME ? (cu.now ? cu.now : 1u) : 0u; }   /* HOME went down */
 static void guest_poll(void)                     /* every frame: HOME held */
 {
     uint32_t oct = (1u << panel.btn[B_OCTDN]) | (1u << panel.btn[B_OCTUP]);
+    if (cu_guest.away && cfk_own[CF_PART_CHORD] != cu_guest.own)
+        cu_guest.away = 0;                       /* (another pattern's sound: the way back was not from there) */
     if (!cu_guest.hold)
         return;
     if (!((fm1_in.buttons >> panel.btn[B_HOME]) & 1u) || (fm1_in.buttons & oct) || cu.upd_left || cu.scr != SCR_HOME) {
@@ -205,8 +295,8 @@ static void guest_poll(void)                     /* every frame: HOME held */
         cf_message("First stop recording:\npress [REC]");
     else if (cu_guest.on)
         guest_out();
-    else if (pet_sound())
-        cf_message(pet_dog() ? "DOG is your sound now:\nturn PRESETS" : "CAT is your sound now:\nturn PRESETS");
+    else if (cu_guest.away && guest_return())
+        cu_guest.away = 0;
     else
         guest_in();
 }

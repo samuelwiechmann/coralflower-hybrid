@@ -4,7 +4,7 @@ You install at your own risk. This version was tried on one real FM-1 on 28 Dece
 
 You need:
 
-- the file `coralflower-hybrid-7.fwsc` from the release page
+- the file `coralflower-hybrid-8.fwsc` from the release page
 - an FM-1 with a charged battery
 - a computer with Chrome or Edge
 - a USB data cable, connected directly to the computer and not through a hub
@@ -37,12 +37,12 @@ First find out which way you need.
 4. Open <https://ficusficusov.github.io/CoralFlower/> in Chrome or Edge.
 5. Open **Another version, or a build of your own**. It is in the lower part of the page.
 6. Press **Choose a .fwsc file**.
-7. Select the file `coralflower-hybrid-7.fwsc`.
+7. Select the file `coralflower-hybrid-8.fwsc`.
 8. Make sure that the page shows this file name. If it shows only a CoralFlower number such as 8.1, choose the file again.
 9. Press **Install on your FM-1** in this part of the page.
 10. Allow MIDI if the browser asks.
 11. Wait until the page says that it is done and the FM-1 starts again. This takes about one minute.
-12. Make sure that the start screen shows **CoralFlower Hybrid 7**.
+12. Make sure that the start screen shows **CoralFlower Hybrid 8**.
 13. If you made a backup, open **Back up and restore**, choose the backup file and press **Restore**.
 
 **Caution:** Do not disconnect the cable, close the page or switch off the FM-1 during steps 9 to 11.
@@ -55,10 +55,10 @@ First find out which way you need.
 2. Switch on the FM-1 and connect it to the computer with a USB data cable.
 3. Open <https://remotefm1.com/installer/> in Chrome or Edge.
 4. Go to **Install a package file from here**.
-5. Select the file `coralflower-hybrid-7.fwsc`.
+5. Select the file `coralflower-hybrid-8.fwsc`.
 6. Press **Install this file**.
 7. Wait until the FM-1 starts again.
-8. Make sure that the start screen shows **CoralFlower Hybrid 7**.
+8. Make sure that the start screen shows **CoralFlower Hybrid 8**.
 
 ### Way C: from another firmware
 
@@ -119,5 +119,5 @@ You need this only if you are not sure about a file.
 4. Make sure that the result is this number. Capital and small letters do not matter.
 
 ```
-2c9084f4511ba96c310fa3e563d666d9b819ecdca751aeee97abea21da5394ab
+fcdb85b63c25e0b41df82acb45b18753e818a83620a02fceab1a7fbff726d385
 ```

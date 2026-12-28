@@ -52,9 +52,10 @@ static void ck_draw_name(void)
 }
 
 /* ------------------------------------------------------- the list of sounds --- */
-static struct { uint8_t part, was[3]; int32_t pos; } ck_lst;   /* where it stands, in 1/256 of a row; part: 1 + the part, 0 shut;
+#define CK_HOME 3u                               /* the list for GLO > Display > HOME SND: the chords' sounds */
+static struct { uint8_t part, was[4]; int32_t pos; } ck_lst;   /* where it stands, in 1/256 of a row; part: 1 + the part, 0 shut;
                                                   * was: the sounds before it opened, for its first step */
-static const char *const CK_KIND[3] = {"FM", "ANALOG", "RECORDED"};
+static const char *const CK_KIND[3] = {"FM", "VA", "REC"};   /* (as the top bar has them) */
 #define CK_X 5
 #define CK_W 230
 
@@ -65,13 +66,14 @@ static uint32_t ck_kind(uint32_t part, uint32_t idx, cf_snd_t *m)
     cf_snd_meta(e, pos, m);
     return m->engine == ENGI_FM6 ? 0u : m->engine == ENGI_VA ? 1u : 2u;
 }
+static uint32_t ck_pos(uint32_t part) { return part == CK_HOME ? home_index() : cf_snd_pos(part); }
 /* the list runs to the chosen sound, the shorter way round: fast, then it settles. Never more than three rows behind */
 static void ck_list_move(uint32_t part, int32_t n)
 {
-    int32_t to = (int32_t)cf_snd_pos(part) * 256, d, dt = (int32_t)(cu.frame_dt < 40u ? cu.frame_dt : 40u);
+    int32_t to = (int32_t)ck_pos(part) * 256, d, dt = (int32_t)(cu.frame_dt < 40u ? cu.frame_dt : 40u);
     n *= 256;
     if (ck_lst.part != 1u + part)
-        ck_lst.pos = ck_lst.was[part % 3u] * 256 % n;
+        ck_lst.pos = ck_lst.was[part & 3u] * 256 % n;
     ck_lst.part = (uint8_t)(1u + part);
     d = ((ck_lst.pos - to) % n + n + n / 2) % n - n / 2;
     d = clampi(d, -768, 768);
@@ -84,15 +86,15 @@ static void ck_list_shut(void)
 {
     uint32_t p;
     ck_lst.part = 0;
-    for (p = 0; p < 3u; p++)
-        ck_lst.was[p] = (uint8_t)cf_snd_pos(p);
+    for (p = 0; p < 4u; p++)
+        ck_lst.was[p] = (uint8_t)ck_pos(p);
 }
-/* the chosen sound's name large in the middle, three before it and three after it small, fainter the farther they are. The
- * stripe and the faint band: the kind of sound */
+/* the chosen sound's number and name large in the middle, three before it and three after it small. The
+ * stripe and the faint band: the kind of sound. Whose sounds they are stands in the top bar (cf_screens.c draw_top_sound) */
 static void ck_draw_list(uint32_t part)
 {
-    static const uint8_t INK[4] = {FL_INK, FL_INK2, FL_INK2, FL_INK3};
-    int32_t n = (int32_t)cf_snd_count(part);
+    uint32_t row = part == CK_HOME ? CF_PART_CHORD : part;
+    int32_t n = (int32_t)cf_snd_count(row);
     int f, i, half, y0 = Y_VIEW + 6;
     if (n <= 0)
         return;
@@ -106,14 +108,15 @@ static void ck_draw_list(uint32_t part)
         int y = y0 + 43 + (i * 256 - f) * 44 / 256;
         cf_snd_t m;
         char b[4];
-        k = ck_kind(part, idx, &m);
+        k = ck_kind(row, idx, &m);
         snd_num(idx, b);
         fb_rect(CK_X, y, CK_W, 42, CK_BAND(k, 2));
         fb_rect(CK_X, y, 4, 42, CK_SND(k));
-        fb_text(&CF_FONT_UI, CK_X + 10, y + 2, b, FL_INK2, 1);
-        fb_text(&CF_FONT_UI, CK_X + 38, y + 2, part == CF_PART_LAYER ? "LAYER" : part ? "BASS" : "CHORDS", FL_INK2, 1);
+        if (part == CK_HOME)
+            fb_text(&CF_FONT_UI, CK_X + 10, y + 2, "HOME held for a second", FL_INK2, 1);
         fb_text_r(&CF_FONT_UI, CK_X + CK_W - 6, y + 2, CK_KIND[k], CK_SND(k), 1);
-        fb_text(&CF_FONT_UI, CK_X + 10, y + 13, m.name, FL_INK, 2);
+        fb_text(&CF_FONT_UI, CK_X + 10, y + 13, b, CK_SND(k), 2);
+        fb_text(&CF_FONT_UI, CK_X + 59, y + 13, m.name, FL_INK, 2);
     }
     for (half = 0; half < 2; half++) {           /* above the window, under it */
         fb_clip(CK_X, y0 + (half ? 86 : 0), CK_X + CK_W, y0 + (half ? 128 : 42));
@@ -124,12 +127,12 @@ static void ck_draw_list(uint32_t part)
             char b[4];
             if (half ? d <= 0 : d >= 0)
                 continue;
-            k = ck_kind(part, idx, &m);
+            k = ck_kind(row, idx, &m);
             snd_num(idx, b);
             fb_rect(CK_X, y, CK_W, 13, CK_BAND(k, idx & 1u));
             fb_rect(CK_X, y, 4, 13, CK_SND(k));
-            fb_text(&CF_FONT_UI, CK_X + 10, y - 1, b, FL_INK3, 1);
-            fb_text(&CF_FONT_UI, CK_X + 38, y - 1, m.name, INK[(d < 0 ? -d + 128 : d + 128) >> 8 & 3], 1);
+            fb_text(&CF_FONT_UI, CK_X + 10, y - 1, b, FL_INK2, 1);
+            fb_text(&CF_FONT_UI, CK_X + 38, y - 1, m.name, FL_INK, 1);
         }
     }
     fb_clip(0, Y_VIEW, FB_W, Y_VIEW + H_VIEW);

@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: GPL-3.0-only
 # Copyright (C) 2026 Coral37 contributors
 """Coral37's sounds and controls on the FM-1, end to end in the headless emulator (tools/emu/cf_headless.sh): the list
-of sounds, the cats' and dogs' calls on the black keys, HOME held for the cat and back, GLIDE, the loudness; and the
+of sounds, the cats' and dogs' calls on the black keys, HOME held for its sound and back, GLIDE, the loudness; and the
 flash of Hybrid-3 (the commit BASE, built here as well) taken over by this version, and back.
 
   sh tools/emu/cf_headless.sh must have built build/host/cf_headless; tests/smk_run.sh does.
@@ -93,7 +93,7 @@ def t_list():
     n = len(a["chords"])
     check(f"the {n} chord sounds and {len(a['basses'])} basses of Hybrid-3 keep their numbers", b["chords"][:n] == a["chords"] and
           b["basses"] == a["basses"], b["chords"][:n])
-    check("after them: RHODES, GRAND PIANO, CAT, DOG", b["chords"][n:] == ["FM RHODES", "PET GRAND PIANO", "PET CAT", "PET DOG"], b["chords"][n:])
+    check("after them: RHODES, GRAND PIANO, CAT, DOG", b["chords"][n:] == ["FM RHODES", "REC GRAND PIANO", "REC CAT", "REC DOG"], b["chords"][n:])
     check("a new unit starts as before", (a["sound"], a["bass"], a["algo"], a["at"]) == (b["sound"], b["bass"], b["algo"], b["at"]))
 
 
@@ -192,37 +192,66 @@ def same(a, b, but=()):
 
 
 def t_home():
-    d, _ = run(["wait 300", *tap(10), "dump", *HOLD_HOME, "dump", *tap(7), "wait 100", *tap(1), "turn PRESETS 1", "wait 100", "dump", "turn PRESETS 3", "wait 60", "dump",
-                "turn PRESETS -1", "wait 60", "dump", "btn SAVE", "dump", "btn EDIT", "dump", "btn ENV", "dump", "btn SEL", "dump", "btn SEQ", "btn SEQ", "dump", "btn HOME",
+    LEAD, SND = 11, lambda n: ["btn GLO", "wait 50", f"turn K4 {n}", "wait 50", "btn HOME", "wait 50"]
+    d, _ = run(["wait 300", *tap(10), "dump", *HOLD_HOME, "dump", "key 7 down", "wait 60", "dump", "key 7 up", "wait 100", "btn SEQ", "btn SEQ", "dump", "btn HOME",
                 *HOLD_HOME, "dump", "key 7 down", "wait 60", "dump", "key 7 up"])
-    check("HOME held: the cat; PRESETS: the dog, the cat", [x["sound"] for x in d[1:5]] == ["CAT", "DOG", "DOG", "CAT"], [x["sound"] for x in d])
-    check(".. SAVE, EDIT, ENV, SEL and the SEQUENCER do not open on the sound that is away", all(x["screen"] in ("HOME", "METRONOME", d[9]["screen"]) and
-          x["screen"] not in ("SEQUENCER", "SAVE") for x in d[5:10]) and all(x["screen"] == "HOME" for x in d[5:9]), [x["screen"] for x in d[5:10]])
-    check(".. HOME held again: the sound, its number, the chord button latched", not same(d[0], d[10]) and len(d[11]["gated"][0]) >= 3, same(d[0], d[10]))
+    check("HOME held: SYNC LEAD, played with the chord button latched", d[1]["sound"] == "SYNC LEAD" and len(d[2]["gated"][0]) >= 3, (d[1]["sound"], d[2]["gated"]))
+    check(".. the SEQUENCER does not open on the sound that is away", d[3]["screen"] not in ("SEQUENCER", "PATTERN"), d[3]["screen"])
+    check(".. HOME held again: the sound, its number, the chord button latched", not same(d[0], d[4]) and len(d[5]["gated"][0]) >= 3, same(d[0], d[4]))
+    d, _ = run(["wait 300", *HOLD_HOME, "turn PRESETS 1", "wait 60", "dump", "turn PRESETS -2", "wait 60", "dump", "turn PRESETS 30", "wait 60", "dump", *HOLD_HOME, "dump",
+                *HOLD_HOME, "dump", *HOLD_HOME, "dump"])
+    check("PRESETS turned there: the list goes on from SYNC LEAD, both ways and far", [x["at"] for x in d[:3]] == [LEAD + 1, LEAD - 1, LEAD + 29] and
+          [x["sound"] for x in d[:2]] == ["HARP", "STRINGS"], [(x["sound"], x["at"]) for x in d])
+    check(".. HOME held then: back to the sound from before; again SYNC LEAD, and back", [x["sound"] for x in d[3:]] == ["ORGAN", "SYNC LEAD", "ORGAN"], [x["sound"] for x in d[3:]])
+    for b, scr in (("ENV", "ENVELOPE"), ("EDIT", "SOUND"), ("SAVE", "SAVE")):
+        d, _ = run(["wait 300", *HOLD_HOME, f"btn {b}", "wait 60", "dump", "btn HOME", "wait 60", "dump", *HOLD_HOME, "dump"])
+        check(f"{b} opens there, on SYNC LEAD; HOME held after it: back", d[0]["screen"] == scr and [x["sound"] for x in d] == ["SYNC LEAD"] * 2 + ["ORGAN"], [(x["screen"], x["sound"]) for x in d])
     d, _ = run(["wait 300", "btn HOME", "wait 50", "hold HOME down", "wait 700", "hold HOME up", "wait 600", "dump", "btn FX", "hold HOME down", "wait 1500", "dump", "hold HOME up",
                 "hold OCT- down", "hold OCT+ down", "hold HOME down", "wait 1500", "dump", "hold HOME up", "hold OCT- up", "hold OCT+ up", "wait 1500", "dump"])
-    check("a short press, HOME from another screen, the update's three buttons: no cat", all(x["sound"] == "ORGAN" for x in d), [x["sound"] for x in d])
-    d, _ = run(["wait 300", *pick(53), *HOLD_HOME, "dump", *HOLD_HOME, "dump"])
-    check("CAT chosen with PRESETS: HOME held leaves it", [x["sound"] for x in d] == ["CAT", "CAT"] and d[0]["at"] == 53, [x["sound"] for x in d])
+    check("a short press, HOME from another screen, the update's three buttons: the sound stays", all(x["sound"] == "ORGAN" for x in d), [x["sound"] for x in d])
+    d, _ = run(["wait 300", *pick(LEAD), *HOLD_HOME, "dump", *HOLD_HOME, "dump"])
+    check("SYNC LEAD chosen with PRESETS: HOME held leaves it", [x["sound"] for x in d] == ["SYNC LEAD"] * 2 and d[0]["at"] == LEAD, [x["sound"] for x in d])
     d, _ = run(["wait 300", "btn REC", "wait 200", *tap(7), *HOLD_HOME, "dump"])
-    check("a take under way: no cat into it", d[0]["sound"] == "ORGAN", d[0]["sound"])
+    check("a take under way: HOME's sound does not come into it", d[0]["sound"] == "ORGAN", d[0]["sound"])
+    with tempfile.TemporaryDirectory() as t:       # GLO > Display > HOME SND
+        d, _ = run(["wait 300", *SND(42), "dump", *HOLD_HOME, "dump", *tap(1), "turn PRESETS 1", "wait 60", "dump", *HOLD_HOME, "wait 3000", "dump"], t + "/a")
+        check("HOME SND turned to CAT: the sound stays, HOME held brings CAT; PRESETS DOG; back", [x["sound"] for x in d] == ["ORGAN", "CAT", "DOG", "ORGAN"], [x["sound"] for x in d])
+        d, _ = run(["wait 300", *HOLD_HOME, "dump"], t + "/a")
+        check(".. and after a power-off", d[0]["sound"] == "CAT", d[0]["sound"])
+        # a sound of the user's own as HOME's: it moves in the list with another saved, and is deleted
+        save = ["btn SAVE", "wait 60", "turn K1 1", "hold SAVE down", "wait 1300", "hold SAVE up", "wait 300", "btn HOME", "wait 100"]
+        d, _ = run(["wait 300", *pick(8), *save, "dump"], t + "/b")
+        at = d[0]["at"]
+        d, _ = run(["wait 300", *pick(4, at), *SND(at - LEAD - (at <= LEAD)), *HOLD_HOME, "dump", *HOLD_HOME, "wait 3000", "dump"], t + "/b")
+        check("a sound of one's own as HOME's", d[0]["at"] == at and d[1]["at"] == 4, (at, [(x["at"], x["sound"]) for x in d]))
+        e, _ = run(["wait 300", *pick(6), *save, *HOLD_HOME, "dump"], t + "/b")
+        check(".. another one saved: still the same sound", e[0]["sound"] == d[0]["sound"], (d[0]["sound"], e[0]["sound"], e[0]["at"]))
+        f, _ = run(["wait 300", "dump"], t + "/b")
+        f, _ = run(["wait 300", f"turn PRESETS {e[0]['at'] - f[0]['at']}", "wait 100", "dump", "btn SAVE", "wait 60", "turn K4 1", "hold SAVE down", "wait 1300", "hold SAVE up", "wait 300", "btn HOME",
+                    *HOLD_HOME, "dump", "wait 3000"], t + "/b")
+        check(".. that sound deleted: SYNC LEAD again", f[0]["at"] == e[0]["at"] and len(f[1]["chords"]) == len(f[0]["chords"]) - 1 and f[1]["sound"] == "SYNC LEAD",
+              [(x["at"], x["sound"], len(x["chords"])) for x in (*e, *f)])
 
     edit = [*pick(9), "btn ENV", "turn K1 5", "turn K4 -4", "wait 50", "btn HOME", "turn K4 3", "wait 30"]
     with tempfile.TemporaryDirectory() as t:
-        d, _ = run(["wait 300", *edit, "dump", *HOLD_HOME, "turn K4 2", *tap(3), *tap(20), *tap(7), "wait 800", "dump", *HOLD_HOME, "dump", "wait 3000", "dump"], t + "/a")
+        d, _ = run(["wait 300", *edit, "dump", *HOLD_HOME, "turn K4 2", *tap(20), *tap(7), *tap(20), "wait 800", "dump", *HOLD_HOME, "dump", "wait 3000", "dump"], t + "/a")
         e, _ = run(["wait 200", "dump"], t + "/a")
-        check("a tweak just made is back as it was, and still there after a power-off", d[1]["sound"] == "CAT" and not same(d[0], d[2], ("stores",)) and
+        check("a tweak just made is back as it was, and still there after a power-off", d[1]["sound"] == "SYNC LEAD" and not same(d[0], d[2], ("stores",)) and
               not same(d[2], d[3], ("stores",)) and not same(d[3], e[0]), (same(d[0], d[2]), same(d[3], e[0])))
+        d, _ = run(["wait 300", *edit, "dump", *HOLD_HOME, "turn PRESETS 9", "turn K4 6", "wait 800", *tap(7), "btn ENV", "turn K1 -3", "btn HOME", "wait 800", *HOLD_HOME, "dump", "wait 3000", "dump"], t + "/d")
+        e, _ = run(["wait 200", "dump"], t + "/d")
+        check(".. so it is after PRESETS went on and that sound was tweaked too; and after a power-off", not same(d[0], d[1], ("stores",)) and not same(d[1], d[2], ("stores",)) and
+              not same(d[2], e[0]), (same(d[0], d[1]), same(d[1], d[2]), same(d[2], e[0])))
         d, _ = run(["wait 300", *edit, "dump", *HOLD_HOME, "turn K4 -9", *tap(1), *tap(20), "wait 3000", "dump"], t + "/b")
         e, _ = run(["wait 200", "dump"], t + "/b")
-        check("a power-off with the cat there: the sound and its tweak are back", d[1]["sound"] == "CAT" and not same(d[0], e[0], ("stores",)), same(d[0], e[0]))
+        check("a power-off with SYNC LEAD there: the sound and its tweak are back", d[1]["sound"] == "SYNC LEAD" and not same(d[0], e[0], ("stores",)), same(d[0], e[0]))
 
-        # a pattern with a sound of its own, tweaked; the pattern playing while the cat comes and goes
+        # a pattern with a sound of its own, tweaked; the pattern playing while SYNC LEAD comes and goes
         pat = ["btn SEQ", "btn SEQ", "wait 100", "btn EDIT", "wait 100", *tap(10), *tap(7), "wait 100", "turn PRESETS 12", "wait 200", "btn HOME", "wait 100"]
         d, _ = run(["wait 300", *pat, "btn ENV", "turn K1 6", "btn HOME", "wait 1500", "dump", *HOLD_HOME, "dump", *HOLD_HOME, "dump", "btn PLAY", "wait 1500", *HOLD_HOME, "wait 4000", "dump",
                     *HOLD_HOME, "wait 100", "dump", "wait 3000", "btn PLAY", "wait 300", *HOLD_HOME, "wait 300", *HOLD_HOME, "wait 1500", "dump"], t + "/c")
-        check("a pattern's own sound with a tweak: the cat and back, stopped and playing", d[0]["own"] and d[0]["edits"][1] != "H" and d[1]["sound"] == "CAT" and not same(d[0], d[2]) and
-              d[3]["sound"] == "CAT" and d[3]["playing"] and not same(d[0], d[4], ("buttons",)) and not same(d[0], d[5]) and not any(d[5]["gated"]), (d[0]["edits"], d[0]["own"], same(d[0], d[2]), same(d[0], d[4]), same(d[0], d[5])))
+        check("a pattern's own sound with a tweak: SYNC LEAD and back, stopped and playing", d[0]["own"] and d[0]["edits"][1] != "H" and d[1]["sound"] == "SYNC LEAD" and not same(d[0], d[2]) and
+              d[3]["sound"] == "SYNC LEAD" and d[3]["playing"] and not same(d[0], d[4], ("buttons",)) and not same(d[0], d[5]) and not any(d[5]["gated"]), (d[0]["edits"], d[0]["own"], same(d[0], d[2]), same(d[0], d[4]), same(d[0], d[5])))
         e, _ = run(["wait 200", "dump"], t + "/c")
         check(".. and after a power-off", not same(d[5], e[0], ("buttons",)), same(d[5], e[0]))
 
@@ -346,6 +375,11 @@ def t_flash():
             y, _ = run(["wait 200", "dump"], h)
             z, pz = run(NOTE, h, True, OLD)
             check(f"{name} is there after a power-off; Hybrid-3 over it starts and plays", y[0]["sound"] == name and max(pz) > 300 and not any(z[0]["gated"]), (y[0]["sound"], z[0]["sound"]))
+        h = t + "/h"                              # (HOME SND set to CAT, then Hybrid-3 writes its pattern sounds)
+        run(["wait 300", "btn GLO", "wait 50", "turn K4 42", "wait 50", "btn HOME", "wait 5000"], h)
+        x, _ = run(["wait 300", "btn SEQ", "btn SEQ", "wait 100", "btn EDIT", "wait 100", *tap(10), *tap(7), "wait 100", "turn PRESETS 12", "wait 200", "btn HOME", "wait 6000", "dump"], h, exe=OLD)
+        y, _ = run(["wait 300", *HOLD_HOME, "dump"], h)
+        check("HOME SND is still CAT after Hybrid-3 was used in between", x[0]["own"] and y[0]["sound"] == "CAT", (x[0]["own"], y[0]["sound"]))
         h = t + "/m"                              # (a pattern with the piano, a tweak on it, an own piano saved)
         x, _ = run(["wait 300", *pick(52), "btn ENV", "turn K4 5", "btn HOME", "btn SAVE", "wait 60", "turn K1 1", "hold SAVE down", "wait 1300", "hold SAVE up", "wait 300",
                     "btn HOME", "btn SEQ", "btn SEQ", "wait 100", "btn EDIT", "wait 100", *tap(10), *tap(7),

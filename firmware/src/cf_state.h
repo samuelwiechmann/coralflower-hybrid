@@ -193,13 +193,14 @@ typedef struct {
     uint8_t upd_left, upd_stub;  /* the update gesture's countdown (cf_shim.c cr_update_poll) */
     uint8_t edited[3];           /* a part's sound changed since it was loaded (SAVE keeps it): chord, bass, layer */
 } cf_ui_t;
-enum { POP_NONE, POP_SOUND_CHORD, POP_SOUND_BASS, POP_ALGO, POP_OCTAVE, POP_MSG, POP_SOUND_LAYER };
+enum { POP_NONE, POP_SOUND_CHORD, POP_SOUND_BASS, POP_ALGO, POP_OCTAVE, POP_MSG, POP_SOUND_LAYER, POP_SOUND_HOME };
 static cf_ui_t cu;
 #if CORAL_FM1                                    /* cf_pet.c: the cats and dogs on the FM-1's panel */
 #define CFK_GUEST 0xFFu                          /* cfk_own: the guest's sound, no one's (its edits are not kept) */
 static uint8_t cu_pet;                           /* the keys play the animals: no chord buttons */
 static struct {
-    uint8_t on, pos;                             /* HOME held: the cat (dog) is there, its place in the pool */
+    uint8_t on, e, pos;                          /* HOME held: HOME's sound is there, its engine and place in the pool */
+    uint8_t away;                                /* .. and it was chosen since: what it took the place of waits for HOME */
     uint8_t back, follow;                        /* on its way out; the bass owes the chords' envelope */
     uint8_t kept, edited, own;                   /* the sound it took the place of: its tweak kept, cu.edited, whose */
     cf_snd_t was;                                /* .. which */
@@ -233,6 +234,7 @@ static uint32_t cf_pal[FB_PAL];
 #define CK_CH(f) ((uint8_t)(63 + (f)))
 #define CK_SND(k) ((uint8_t)(74 + (k)))
 #define CK_BAND(k, s) ((uint8_t)(77 + (k) * 3 + (s)))
+#define CK_ENG(e) CK_SND((e) == ENGI_FM6 ? 0 : (e) == ENGI_VA ? 1 : 2)
 static const uint32_t CK_RGB[22] = {
     0xF6C14E, 0x7DB4EE, 0xB4E4D0, 0xCF94D4, 0xF2935A,   /* major, minor, sus, diminished, seventh, */
     0xF7C9AC, 0x6CCBDA, 0xD3DC62, 0x63BE9C, 0xF9E193,   /* major 7, minor 7, sixth, minor major 7, ninth */

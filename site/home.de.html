@@ -1,0 +1,103 @@
+<section class="hero">
+<div class="hero-copy">
+<h1>CoralFlower Hybrid</h1>
+<p>Freie Firmware für das M-VAVE FM-1, abgeleitet von CoralFlower von Danil Tokarev: Ein Finger spielt einen ganzen Akkord, und eine Blume wächst auf dem Bildschirm.</p>
+<p class="acts"><a class="go" href="#get">Firmware holen</a>{{guide_btn}}</p>
+</div>
+<figure class="hero-shot"><img src="{{up}}images/chord.png" width="480" height="480" alt="FM-1-Bildschirm mit einer Korallenblume am Nachthimmel, dem Akkord G6 und leuchtenden Akkordtasten"></figure>
+</section>
+
+<section class="features" aria-label="Was auf dem Bildschirm passiert">
+<div class="feat">
+<div class="pics"><img src="{{up}}images/coral.png" width="240" height="240" alt="Das Side-Layout: Eine rosa Koralle wächst, während ein Finger den Akkord Dm spielt"></div>
+<div class="copy">
+<h2>Ein Finger spielt einen Akkord, und eine Pflanze wächst</h2>
+<p>Wähle auf den oberen schwarzen Tasten eine Akkordart und drücke eine untere weiße Taste für einen ganzen Akkord mit Bass darunter. Zur Wahl stehen 27 Tonleitern auf jedem Startton. Im Top-Layout wächst eine Blume auf dem Bildschirm, im Side-Layout eine Koralle.</p>
+</div>
+</div>
+
+<div class="feat alt">
+<div class="pics pair">
+<img src="{{up}}images/list-piano.png" width="240" height="240" alt="Bewegte Akkordliste mit GRAND PIANO in der Mitte">
+<img src="{{up}}images/list-bass.png" width="240" height="240" alt="Bewegte Bassliste mit PUNCH BASS in der Mitte">
+</div>
+<div class="copy">
+<h2>Eine Liste der Klänge, die sich bewegt</h2>
+<p>Etwa 60 virtuell-analoge, FM- und aufgenommene Klänge decken Flächenklänge, Tastenklänge, Streicher und Bässe ab, darunter ein Flügel und ein Rhodes-E-Piano. Der gewählte Name steht groß in der Mitte, mit drei kleineren Namen darüber und drei darunter. Seine Nummer steht daneben. Farben zeigen FM in Blau, virtuell-analoge Klänge (VA) in Gelb und aufgenommene Klänge (REC) in Rosa. Halte HOME eine Sekunde lang gedrückt, um zu einem zweiten Klang deiner Wahl zu springen, und noch einmal, um zurückzukommen.</p>
+</div>
+</div>
+
+<div class="feat">
+<div class="pics"><img src="{{up}}images/hand.png" width="240" height="240" alt="Bildschirm mit Cmaj7 in Pfirsichfarben bei vier gedrückten weißen Tasten"></div>
+<div class="copy">
+<h2>Akkordnamen in Farbe, auch mit der ganzen Hand</h2>
+<p>Der Akkordname und die Buchstaben der Akkordtasten tragen die Farbe der Akkordart. Schalte die Akkordtasten aus, um einzelne Töne oder Akkorde mit der ganzen Hand zu spielen: Bei drei oder mehr weißen Tasten gleichzeitig nennt der Bildschirm den Akkord, auch Nonenakkorde, Undezimakkorde und Akkorde mit anderem Basston wie Cmaj7 oder C/E.</p>
+</div>
+</div>
+
+<div class="feat alt">
+<div class="pics pair">
+<img src="{{up}}images/cat.png" width="240" height="240" alt="Bildschirm mit 054 REC CAT und Tierlauten auf den schwarzen Tasten">
+<img src="{{up}}images/dog.png" width="240" height="240" alt="Bildschirm mit 055 REC DOG und Hundelauten auf den schwarzen Tasten">
+</div>
+<div class="copy">
+<h2>Die Katze und der Hund</h2>
+<p>Die aufgenommene Katze und der Hund stehen am Ende der Akkordliste. Acht schwarze Tasten spielen Tierlaute, die weißen Tasten spielen Miauen oder Bellen von tief nach hoch, und die letzten beiden schwarzen Tasten tun nichts, sodass ein kleines Kind jede Taste ohne Schaden drücken kann. Wenn du die Katze für HOME wählst, kannst du jederzeit zu ihr und zurück zu deinem eigenen Klang springen.</p>
+</div>
+</div>
+</section>
+
+<section class="band" id="remote">
+<h2>Andere Firmware mit RemoteFM1 ausprobieren</h2>
+<p>CoralFlower Hybrid versteht RemoteFM1. Verbinde das FM-1 mit einem USB-Datenkabel mit einem Computer und öffne <a href="https://remotefm1.com">remotefm1.com</a> in Chrome oder Edge, um andere freie FM-1-Firmwares auszuprobieren, ohne sie zu installieren. Die andere Firmware läuft auf dem Computer, der Ton kommt vom Computer, und das FM-1 dient als Tastatur und Bildschirm. CoralFlower Hybrid bleibt auf dem FM-1. Diese Funktion lief mit einem echten FM-1.</p>
+</section>
+
+<section class="band" id="need">
+<h2>Was du brauchst</h2>
+<ul>
+<li>Die Datei <code>{{pkg}}</code></li>
+<li>Ein M-VAVE FM-1 mit geladenem Akku</li>
+<li>Einen Computer mit Chrome oder Edge</li>
+<li>Ein USB-Datenkabel, direkt am Computer angeschlossen und nicht über einen Hub</li>
+</ul>
+</section>
+
+<section class="get" id="get">
+<h2>Firmware holen</h2>
+<div class="cols">
+<div>
+<p>Version <strong>{{ver}}</strong>, für das <strong>M-VAVE FM-1</strong>.</p>
+<p class="acts"><a class="go" href="{{up}}files/{{pkg}}" download>Firmware herunterladen</a></p>
+<p class="small"><code>{{pkg}}</code>, {{kb}} KB. <a href="{{up}}files/SHA256SUMS">Prüfsummen</a>.{{src_link}}</p>
+<p><label class="file">Prüfen, ob die geladene Datei vollständig ist<input type="file" id="check" accept=".fwsc"></label></p>
+<p id="said" role="status"></p>
+</div>
+<div class="sumbox">
+<p class="small">SHA-256 von <code>{{pkg}}</code>:</p>
+<pre tabindex="0">{{sum}}</pre>
+</div>
+</div>
+{{install_btn}}
+<div class="caution"><p><strong>Vor der Installation:</strong> CoralFlower Hybrid ist ein Hobbyprojekt, und du installierst es auf eigenes Risiko. Diese Version wurde am 28. Dezember 2026 auf einem echten FM-1 kurz geprüft. Lege vorher eine Sicherung an. Der Weg zurück zum offiziellen CoralFlower oder zur Firmware des Herstellers steht in der {{install_ref}}.</p></div>
+</section>
+
+<section class="notice" aria-labelledby="not-official">
+<h2 id="not-official">Dies ist nicht das offizielle CoralFlower</h2>
+<p>CoralFlower Hybrid baut auf CoralFlower 0.7.1 vom November 2026 auf und enthält nicht die Neuerungen der offiziellen Versionen ab 8.0. Bitte melde Probleme dieser Version nicht dem Autor von CoralFlower, sondern auf der <a href="https://github.com/samuelwiechmann/coralflower-hybrid/issues">Issues-Seite dieses Repositorys</a>.</p>
+<p>Offizielles CoralFlower: <a href="https://ficusficusov.github.io/CoralFlower/">Webseite und Installer</a> · <a href="https://github.com/FicusFicusov/CoralFlower">Quellcode auf GitHub</a>.</p>
+</section>
+
+<script>
+const sum = "{{sum}}", said = document.querySelector("#said");
+document.querySelector("#check").onchange = async (e) => {
+  const f = e.target.files[0]; if (!f) return;
+  if (!crypto.subtle) {
+    said.className = "bad";
+    said.textContent = "Dieser Browser kann Dateien hier nicht prüfen. Vergleiche die Prüfsumme mit SHA256SUMS.";
+    return;
+  }
+  const h = [...new Uint8Array(await crypto.subtle.digest("SHA-256", await f.arrayBuffer()))].map((b) => b.toString(16).padStart(2, "0")).join("");
+  said.className = h === sum ? "good" : "bad";
+  said.textContent = h === sum ? "Die Datei ist vollständig und richtig." : "Das ist nicht die Datei von Version {{ver}}, oder sie ist beschädigt. Lade sie noch einmal herunter.";
+};
+</script>

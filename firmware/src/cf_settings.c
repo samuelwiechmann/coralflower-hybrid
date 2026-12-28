@@ -243,7 +243,8 @@ typedef struct {
 } cf_sref_t;
 typedef struct {
     uint32_t magic;
-    uint8_t npat, ntrk, rsv[2];
+    uint8_t npat, ntrk, rsv[2];                   /* (rsv: the FM-1's HOME sound since Hybrid 8, cf_pet.c home_where; older
+                                                   * versions keep the two bytes as they are) */
     cf_sref_t r[SQ_NPAT][3];                      /* the tracks: 0 CHORDS (part 0), 1 BASS (part 1), 2 LAYER (part 2) */
     uint32_t check;
 } cfps_rec_t;

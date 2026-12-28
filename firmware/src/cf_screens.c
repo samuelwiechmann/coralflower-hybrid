@@ -162,15 +162,27 @@ static void draw_top_sound(uint32_t part, int xmax)   /* xmax: where the chips o
     own = cur < SQ_NPAT && part < 3u && cfps.r[cur][part].own;
     l[0] = (char)('A' + cur % SQ_NPAT);
     l[1] = 0;
+#if CORAL_FM1
+    if (cu.pop == POP_SOUND_CHORD || cu.pop == POP_SOUND_BASS || cu.pop == POP_SOUND_LAYER) {   /* (the list is open: whose) */
+        fb_text(&CF_FONT_UI, x, Y_TOP + 1, cu.pop == POP_SOUND_BASS ? "BASS SOUNDS" : cu.pop == POP_SOUND_LAYER ? "LAYER SOUNDS" :
+                "CHORD SOUNDS", FL_INK, 1);
+        return;
+    }
+#define CK_NUM_INK FL_INK2
+#define CK_TAG_INK(e) CK_ENG(e)
+#else
+#define CK_NUM_INK FL_INK3
+#define CK_TAG_INK(e) C_SEC(1)
+#endif
     snd_num(cf_snd_pos(part), num);
-    x += fb_text(&CF_FONT_UI, x, Y_TOP + 1, num, FL_INK3, 1) + 5;
+    x += fb_text(&CF_FONT_UI, x, Y_TOP + 1, num, CK_NUM_INK, 1) + 5;
     /* the name as fits before the chips (ARP, SEQ, REC), the pattern's letter always after it; short of room the
      * engine's label goes first, then the name's end */
     str_cpy(nm, cf_snd[part].name, sizeof nm);
     room = xmax - x - (own ? 7 + fb_text_w(&CF_FONT_UI, l, 1) : 0);
     k = (uint32_t)fb_text_w(&CF_FONT_UI, cf_engine_name(cf_snd[part].engine), 1) + 5u;
     if (fb_text_w(&CF_FONT_UI, nm, 1) + (int)k <= room) {
-        x += fb_text(&CF_FONT_UI, x, Y_TOP + 1, cf_engine_name(cf_snd[part].engine), C_SEC(1), 1) + 5;
+        x += fb_text(&CF_FONT_UI, x, Y_TOP + 1, cf_engine_name(cf_snd[part].engine), CK_TAG_INK(cf_snd[part].engine), 1) + 5;
         room -= (int)k;
     }
     for (k = str_len(nm); k && fb_text_w(&CF_FONT_UI, nm, 1) > room; )
@@ -595,13 +607,16 @@ static void draw_pop_algo(void)
 static void draw_popup(void)
 {
 #if CORAL_FM1
-    if (cu.pop != POP_SOUND_CHORD && cu.pop != POP_SOUND_BASS && cu.pop != POP_SOUND_LAYER)
+    if (cu.pop != POP_SOUND_CHORD && cu.pop != POP_SOUND_BASS && cu.pop != POP_SOUND_LAYER && cu.pop != POP_SOUND_HOME)
         ck_list_shut();
 #endif
     switch (cu.pop) {
     case POP_SOUND_CHORD: draw_pop_sound(CF_PART_CHORD); break;
     case POP_SOUND_BASS: draw_pop_sound(CF_PART_BASS); break;
     case POP_SOUND_LAYER: draw_pop_sound(CF_PART_LAYER); break;
+#if CORAL_FM1
+    case POP_SOUND_HOME: draw_pop_sound(CK_HOME); break;
+#endif
     case POP_ALGO: draw_pop_algo(); break;
     case POP_OCTAVE: {
         char b[12];

@@ -11,7 +11,8 @@ CoralFlower Hybrid is free firmware for the **M-VAVE FM-1**. It is a fork of [Co
 CoralFlower Hybrid is based on CoralFlower 0.7.1 from November 2026. It does not have what the official versions 8.0 and later added. It adds:
 
 - **Four sounds:** a grand piano, a cat and a dog from recordings, and an electric piano (Rhodes).
-- **A list of sounds that moves.** The chosen name is large, and three names before and after it are smaller. Its colours show FM, analog and recorded sounds.
+- **A list of sounds that moves.** The chosen name is large, and three names before and after it are smaller. Its colours show FM, virtual analogue and recorded sounds.
+- **A second sound with HOME.** Hold HOME to go to a sound of your choice, and hold it again to go back.
 - **Chord names in colour**, also for chords that you play with your whole hand.
 - **Touch.** The keys can answer to how hard you play and press.
 - **Voicing.** A knob moves the notes of a chord up or down while you hold it.
@@ -21,7 +22,7 @@ CoralFlower Hybrid is based on CoralFlower 0.7.1 from November 2026. It does not
 
 ## Install, and go back
 
-Installing is at your own risk. The steps are in [docs/INSTALL.md](docs/INSTALL.md). They use the web installer of CoralFlower and the file `coralflower-hybrid-7.fwsc` from the [release page](https://github.com/samuelwiechmann/coralflower-hybrid/releases). The same guide says how to go back to the official CoralFlower or to the firmware of the manufacturer.
+Installing is at your own risk. The steps are in [docs/INSTALL.md](docs/INSTALL.md). They use the web installer of CoralFlower and the file `coralflower-hybrid-8.fwsc` from the [release page](https://github.com/samuelwiechmann/coralflower-hybrid/releases). The same guide says how to go back to the official CoralFlower or to the firmware of the manufacturer.
 
 ## Build it
 

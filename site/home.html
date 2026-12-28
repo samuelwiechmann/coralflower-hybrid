@@ -1,0 +1,103 @@
+<section class="hero">
+<div class="hero-copy">
+<h1>CoralFlower Hybrid</h1>
+<p>Free firmware for the M-VAVE FM-1, forked from CoralFlower by Danil Tokarev: one finger plays a whole chord, and a flower grows on the screen.</p>
+<p class="acts"><a class="go" href="#get">Get the firmware</a>{{guide_btn}}</p>
+</div>
+<figure class="hero-shot"><img src="{{up}}images/chord.png" width="480" height="480" alt="FM-1 screen showing a coral flower in a night sky with the chord G6 and lit chord buttons"></figure>
+</section>
+
+<section class="features" aria-label="What is on the screen">
+<div class="feat">
+<div class="pics"><img src="{{up}}images/coral.png" width="240" height="240" alt="The Side layout: a pink coral grows while one finger plays the chord Dm"></div>
+<div class="copy">
+<h2>One finger plays a chord, and a plant grows</h2>
+<p>Pick a chord type on the upper black keys and press a lower white key to play the chord with a bass underneath. Choose from 27 scales on any start note. In Top layout a flower grows on the screen; in Side layout a coral grows instead.</p>
+</div>
+</div>
+
+<div class="feat alt">
+<div class="pics pair">
+<img src="{{up}}images/list-piano.png" width="240" height="240" alt="Moving chord sound list with GRAND PIANO in the middle">
+<img src="{{up}}images/list-bass.png" width="240" height="240" alt="Moving bass sound list with PUNCH BASS in the middle">
+</div>
+<div class="copy">
+<h2>A list of sounds that moves</h2>
+<p>About 60 virtual analogue, FM, and recorded sounds cover pads, keys, strings, and basses, including a grand piano and a Rhodes electric piano. The chosen name sits large in the middle with three smaller names above and three below. Its number stands beside it. Colours show FM in blue, virtual analogue (VA) in yellow, and recorded sounds (REC) in pink. Hold HOME for one second to jump to a second sound of your choice, and hold it again to come back.</p>
+</div>
+</div>
+
+<div class="feat">
+<div class="pics"><img src="{{up}}images/hand.png" width="240" height="240" alt="Screen naming Cmaj7 in peach while four white keys are pressed"></div>
+<div class="copy">
+<h2>Chord names in colour, also by hand</h2>
+<p>The chord name and the chord button letters use the colour of each chord kind. Turn the chord buttons off to play single notes or chords with your whole hand: press three or more white keys together and the screen names the chord, including ninths, elevenths, and slash chords such as Cmaj7 or C/E.</p>
+</div>
+</div>
+
+<div class="feat alt">
+<div class="pics pair">
+<img src="{{up}}images/cat.png" width="240" height="240" alt="Screen showing 054 REC CAT with animal calls on the black keys">
+<img src="{{up}}images/dog.png" width="240" height="240" alt="Screen showing 055 REC DOG with dog calls on the black keys">
+</div>
+<div class="copy">
+<h2>The cat and the dog</h2>
+<p>The recorded cat and dog stand at the end of the chord list. Eight black keys trigger calls, the white keys play meows or barks low to high, and the last two black keys do nothing so a small child can press every key without harm. If you choose the cat for HOME, you can jump to it and back to your own sound at any time.</p>
+</div>
+</div>
+</section>
+
+<section class="band" id="remote">
+<h2>Try other firmware with RemoteFM1</h2>
+<p>CoralFlower Hybrid understands RemoteFM1. Connect the FM-1 to a computer with a USB data cable and open <a href="https://remotefm1.com">remotefm1.com</a> in Chrome or Edge to try other free FM-1 firmwares without installing them. The other firmware runs on the computer, the sound comes from the computer, and the FM-1 acts as its keyboard and screen. CoralFlower Hybrid stays on the FM-1. This mode worked with a real FM-1.</p>
+</section>
+
+<section class="band" id="need">
+<h2>What you need</h2>
+<ul>
+<li>The file <code>{{pkg}}</code></li>
+<li>An M-VAVE FM-1 with a charged battery</li>
+<li>A computer with Chrome or Edge</li>
+<li>A USB data cable, connected directly to the computer and not through a hub</li>
+</ul>
+</section>
+
+<section class="get" id="get">
+<h2>Get the firmware</h2>
+<div class="cols">
+<div>
+<p>Version <strong>{{ver}}</strong>, for the <strong>M-VAVE FM-1</strong>.</p>
+<p class="acts"><a class="go" href="{{up}}files/{{pkg}}" download>Download the firmware</a></p>
+<p class="small"><code>{{pkg}}</code>, {{kb}} KB. <a href="{{up}}files/SHA256SUMS">Checksums</a>.{{src_link}}</p>
+<p><label class="file">Check that the downloaded file is complete<input type="file" id="check" accept=".fwsc"></label></p>
+<p id="said" role="status"></p>
+</div>
+<div class="sumbox">
+<p class="small">SHA-256 of <code>{{pkg}}</code>:</p>
+<pre tabindex="0">{{sum}}</pre>
+</div>
+</div>
+{{install_btn}}
+<div class="caution"><p><strong>Before you install:</strong> CoralFlower Hybrid is a hobby project, and you install it at your own risk. This version was tried on one real FM-1 on 28 December 2026, with a short check. Make a backup before you start. The way back to the official CoralFlower or to the firmware of the manufacturer is in the {{install_ref}}.</p></div>
+</section>
+
+<section class="notice" aria-labelledby="not-official">
+<h2 id="not-official">This is not the official CoralFlower</h2>
+<p>CoralFlower Hybrid is based on CoralFlower 0.7.1 from November 2026. It does not have what the official versions 8.0 and later added. Please do not report problems of this version to the author of CoralFlower; use the <a href="https://github.com/samuelwiechmann/coralflower-hybrid/issues">Issues page of this repository</a>.</p>
+<p>Official CoralFlower: <a href="https://ficusficusov.github.io/CoralFlower/">web page and installer</a> · <a href="https://github.com/FicusFicusov/CoralFlower">source code on GitHub</a>.</p>
+</section>
+
+<script>
+const sum = "{{sum}}", said = document.querySelector("#said");
+document.querySelector("#check").onchange = async (e) => {
+  const f = e.target.files[0]; if (!f) return;
+  if (!crypto.subtle) {
+    said.className = "bad";
+    said.textContent = "This browser cannot check files here. Compare the checksum with SHA256SUMS.";
+    return;
+  }
+  const h = [...new Uint8Array(await crypto.subtle.digest("SHA-256", await f.arrayBuffer()))].map((b) => b.toString(16).padStart(2, "0")).join("");
+  said.className = h === sum ? "good" : "bad";
+  said.textContent = h === sum ? "The file is complete and correct." : "This is not the file of version {{ver}}, or it is damaged. Download it again.";
+};
+</script>

@@ -30,6 +30,13 @@ static void ui_snd_heard(uint32_t part);
 static void cf_save_open(void);
 static void cf_save_name_init(void);
 static void snd_num(uint32_t idx, char *b);
+#if CORAL_FM1                                    /* (cf_pet.c) */
+static const char *home_name(void);
+static void home_step(int32_t d);
+static uint32_t home_index(void);
+static void guest_keep(void);
+static void ui_snd_heard(uint32_t part);
+#endif
 static const char CF_NAME_CHARS[] = " ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789-.+#/";   /* (SAVE: a name's letters) */
 
 /* -------------------------------------------------------- the engine --- */
@@ -351,6 +358,9 @@ static void ui_knob_info(int k, cf_knob_t *o)
                 kfmt(o->val, 14, BD[cs.backdrop % FL_NBD]);
             }
             if (k == 2) { kfmt(o->name, 12, "BOOT SND"); kfmt(o->val, 14, cs.boot_sound ? "On" : "Off"); }
+#if CORAL_FM1
+            if (k == 3) { kfmt(o->name, 12, "HOME SND"); kfmt(o->val, 14, home_name()); }
+#endif
             break;
         case 1: /* MIDI: out on or off, the clock in (the channels: the next page, four of them since the sequencer's
                  * LAYER and DRUMS) */
@@ -599,6 +609,12 @@ static void ui_knob_turn(int k, int d)
                 if (cs.boot_sound)
                     cf_boot_go = 1;              /* (heard as it is set) */
             }
+#if CORAL_FM1
+            if (k == 3) {
+                home_step(d);
+                cf_pop(POP_SOUND_HOME, 2000);
+            }
+#endif
             cf_palette_build();
             break;
         case 1:
@@ -820,8 +836,7 @@ static void ui_presets(int d)                    /* PRESETS: the chord sound (a 
         return;
     }
 #if CORAL_FM1
-    if (guest_presets(d))
-        return;
+    guest_keep();                                /* (HOME's sound there: the list goes on from it) */
 #endif
     cf_snd_step(CF_PART_CHORD, d);
     if (cs.env_link)                             /* linked: the bass takes the new sound's envelope */
@@ -1078,7 +1093,7 @@ static void ui_button(uint32_t b)
     switch (b) {
     case B_HOME:
 #if CORAL_FM1
-        guest_home();                            /* (held a second on the main screen: the cat, and back) */
+        guest_home();                            /* (held a second on the main screen: HOME's sound, and back) */
 #endif
         ui_open(SCR_HOME);
         break;
@@ -1193,6 +1208,10 @@ static void ui_snd_slot_changed(uint32_t slot, const cf_snd_t *m)
                 cfk_drop(p + 1u, t);
             }
         }
+#if CORAL_FM1
+    if (!m && cfps.rsv[0] && cfps.rsv[1] == (0x80u | slot))
+        cfps.rsv[0] = cfps.rsv[1] = 0;           /* (HOME's sound: the start's again) */
+#endif
 }
 static void cf_save_delete(void)
 {

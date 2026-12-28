@@ -99,7 +99,7 @@ static void cf_boot_note(void);            /* (cf_fx.c) */
 #if BOARD_SMK37
 #define FELUCCA_VERSION "Coral37 0.1"
 #else
-#define FELUCCA_VERSION "CoralFlower Hybrid 7"
+#define FELUCCA_VERSION "CoralFlower Hybrid 8"
 #endif
 #endif
 #if FELUCCA_OTA && !FELUCCA_FLASH

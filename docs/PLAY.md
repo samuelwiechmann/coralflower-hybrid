@@ -37,7 +37,7 @@ To choose a chord sound:
 
 ![Chord list showing GRAND PIANO](images/list-piano.png)
 
-Three smaller names appear above and three below. The list moves smoothly. It closes after about two seconds, sooner while a chord sounds.
+The number of the sound stands to the left of its name. Three smaller names appear above and three below. The top of the screen shows **CHORD SOUNDS** or **BASS SOUNDS**. The list moves smoothly. It closes after about two seconds, sooner while a chord sounds.
 
 To choose a bass sound:
 
@@ -47,7 +47,7 @@ To choose a bass sound:
 
 ![Bass list on screen](images/list-bass.png)
 
-The left stripe and right word show the kind: blue **FM**, yellow **ANALOG**, pink **RECORDED** (piano, cat, dog).
+The left stripe and right word show the kind: blue **FM**, yellow **VA** (virtual analogue), pink **REC** (recorded: piano, cat, dog).
 
 ## Colours and chord names
 
@@ -73,15 +73,45 @@ Without a chord button, press three or more white keys together. The screen name
 
 **Note:** With a chord button on, each white key plays a chord.
 
-## The cat and the dog
+## A second sound with HOME
 
-To open the cat or dog:
+HOME leads to one sound of your choice, and back again. The first choice is **012 SYNC LEAD**.
+
+To use it:
 
 1. Hold HOME for about one second on the main screen.
-2. Make sure that the cat appears at once.
-3. Turn PRESETS one click to switch between cat and dog.
+2. Make sure that the screen shows **SYNC LEAD is here**.
+3. Play.
 4. Hold HOME for about one second.
-5. Make sure that your sound returns with your changes.
+5. Make sure that your earlier sound returns with your changes.
+
+![Screen after HOME was held](images/home-sound.png)
+
+You can also stay there. Turn PRESETS, and the list goes on from this sound. ENV, EDIT and SAVE open on this sound too. HOME then still brings back the sound that you had before.
+
+To choose another sound for HOME:
+
+1. Press GLO.
+2. Turn SELECT until the page **Display** is open.
+3. Turn KNOB 4, **HOME SND**, until your sound is large in the middle.
+4. Press HOME.
+
+![Choosing the sound for HOME](images/homelist.png)
+
+**Note:** You can choose every sound of the chord list, also your own sounds. If you delete that sound, HOME leads to SYNC LEAD again.
+
+**Note:** Directly after you held HOME, the sequencer stays closed, because your pattern still uses the earlier sound. Turn PRESETS or hold HOME again, and it opens.
+
+## The cat and the dog
+
+They are **054 CAT** and **055 DOG** at the end of the chord list.
+
+To open the cat:
+
+1. Turn PRESETS until the large name is **CAT**.
+2. Turn PRESETS one more click for the dog.
+
+**Note:** If a child often plays with the cat, choose **CAT** for HOME.
 
 ![Screen with the cat](images/cat.png)
 
@@ -100,8 +130,6 @@ The ninth black key (**KEY**) puts one call on the white keys:
 4. Make sure that they play this call, low to high.
 5. Press another call to change it.
 6. Press **KEY** again for the usual meow or bark.
-
-**Note:** While HOME shows an animal, the screens for editing, saving and the sequencer stay closed. The screen tells you to hold HOME first.
 
 **Note:** The last two black keys do nothing. A small child can press every key without harm.
 
@@ -157,6 +185,6 @@ USB MIDI sends chords, bass, Layer, and Drums on four channels. The FM-1 follows
 
 Every sound has an editor. You can save sounds. Six effects run in your chosen order: filter, drive, chorus, phaser, delay, and reverb.
 
-Opening an animal with HOME keeps your sound, changes, and chord button safe. Hold HOME again to bring them back.
+Opening another sound with HOME keeps your sound, changes, and chord button safe. Hold HOME again to bring them back.
 
-**Note:** Choosing **054 CAT** or **055 DOG** with PRESETS makes it your own sound. HOME does not change it.
+**Note:** When you switch the FM-1 off, it forgets which sound HOME would bring back. It starts with the sound that you chose last.

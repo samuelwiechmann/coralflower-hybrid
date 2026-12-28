@@ -1653,8 +1653,8 @@ static void sq_snd_poll(void)
         }
         sq_snd_want(cur, part, &e, &pos);
 #if CORAL_FM1
-        if (cu_guest.on && !part) {              /* (HOME held: the cat in its place, cf_pet.c) */
-            e = ENGI_PET;
+        if (cu_guest.on && !part) {              /* (HOME held: its sound in their place, cf_pet.c) */
+            e = cu_guest.e;
             pos = cu_guest.pos;
             o = CFK_GUEST;
         }
