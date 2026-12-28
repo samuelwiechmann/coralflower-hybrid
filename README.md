@@ -4,6 +4,8 @@ CoralFlower Hybrid is free firmware for the **M-VAVE FM-1**. It is a fork of [Co
 
 ![A chord with its name in the colour of its kind](docs/images/chord.png) ![The list of sounds at the grand piano](docs/images/list-piano.png)
 
+**[Web page](https://coralflower-hybrid.pages.dev)** with pictures, both guides and the download, in English and in German.
+
 **This is not the official CoralFlower.** Please do not report problems of this version to the author of CoralFlower. Use the page **Issues** of this repository.
 
 ## What is different from CoralFlower
